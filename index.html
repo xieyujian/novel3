@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>简·奥斯汀六部小说情感可视化汇报</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+SC:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#34251e;
+  --ink-2:#5b4237;
+  --paper:#fbf2df;
+  --paper-deep:#f4e5c9;
+  --card:#fffaf0;
+  --card-2:#fff6e8;
+  --line:#dcc9a8;
+  --line-dark:#bfa67c;
+  --wine:#873d4f;
+  --wine-2:#a24f5d;
+  --gold:#b9823f;
+  --olive:#6f7848;
+  --sage:#8aa57e;
+  --blue:#6684a7;
+  --red:#b95d50;
+  --green:#5f8a63;
+  --muted:#8c7766;
+  --shadow:0 18px 50px rgba(61,43,31,.12), 0 2px 8px rgba(61,43,31,.08);
+  --radius:18px;
+}
+html{scroll-behavior:smooth;background:var(--paper)}
+body{
+  background:
+    radial-gradient(circle at 20% 0%, rgba(185,130,63,.14), transparent 30%),
+    radial-gradient(circle at 80% 6%, rgba(135,61,79,.10), transparent 28%),
+    repeating-linear-gradient(0deg, rgba(52,37,30,.018), rgba(52,37,30,.018) 1px, transparent 1px, transparent 34px),
+    var(--paper);
+  color:var(--ink);
+  font-family:'Inter','Noto Serif SC',Arial,sans-serif;
+  line-height:1.72;
+  font-size:15px;
+}
+::selection{background:rgba(185,130,63,.25)}
+#progress-bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),var(--wine));z-index:999}
+.site-header{
+  height:54px;position:sticky;top:0;z-index:90;background:rgba(52,37,30,.93);backdrop-filter:blur(10px);
+  color:#f8ebd0;display:flex;align-items:center;justify-content:space-between;padding:0 34px;border-bottom:1px solid rgba(255,250,240,.12)
+}
+.brand{font-family:'Cormorant Garamond','Noto Serif SC',serif;font-size:20px;letter-spacing:.04em;color:#fff1d2;white-space:nowrap}
+.brand small{font-family:Inter,Arial,sans-serif;font-size:11px;color:#c9ad80;letter-spacing:.12em;text-transform:uppercase;margin-left:12px}
+.top-nav{display:flex;gap:4px;align-items:center}
+.top-nav a{color:#dfcfb2;text-decoration:none;font-size:12px;padding:17px 10px;border-bottom:2px solid transparent;transition:.2s}
+.top-nav a:hover{color:#fff5df;border-bottom-color:var(--gold)}
+.cover{min-height:calc(100vh - 54px);display:grid;place-items:center;padding:70px 24px 72px;position:relative;overflow:hidden}
+.cover:before{content:'Austen';position:absolute;right:-40px;bottom:-80px;font-family:'Cormorant Garamond',serif;font-size:min(24vw,260px);font-style:italic;color:rgba(135,61,79,.08);pointer-events:none}
+.cover-inner{width:min(1080px,100%);display:grid;grid-template-columns:1.12fr .88fr;gap:34px;align-items:center;position:relative}
+@media(max-width:900px){.cover-inner{grid-template-columns:1fr}.top-nav{display:none}.site-header{padding:0 20px}.brand small{display:none}}
+.eyebrow{display:inline-flex;gap:10px;align-items:center;color:var(--gold);font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;margin-bottom:22px}
+.eyebrow:before,.eyebrow:after{content:'';display:block;width:46px;height:1px;background:var(--line-dark)}
+.cover h1{font-family:'Cormorant Garamond','Noto Serif SC',serif;font-size:clamp(42px,7vw,82px);line-height:1.05;font-weight:600;color:var(--ink);letter-spacing:-.025em;margin-bottom:18px}
+.cover h1 em{font-style:italic;color:var(--wine)}
+.cover .lead{font-family:'Noto Serif SC',serif;font-size:clamp(16px,2vw,21px);color:var(--ink-2);max-width:720px;line-height:1.9;margin-bottom:28px}
+.cover .lead strong{color:var(--wine)}
+.meta-panel{background:rgba(255,250,240,.78);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr}
+.meta-cell{padding:18px 20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:84px}
+.meta-cell:nth-child(2n){border-right:none}.meta-cell:nth-last-child(-n+2){border-bottom:none}
+.meta-label{font-size:10px;color:var(--gold);letter-spacing:.16em;text-transform:uppercase;font-weight:700;margin-bottom:6px}
+.meta-value{font-family:'Noto Serif SC',serif;font-size:17px;color:var(--ink);line-height:1.55;font-weight:600}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.stat{padding:16px 14px;text-align:center;border-right:1px solid var(--line)}.stat:last-child{border-right:none}.stat b{display:block;font-family:'Cormorant Garamond',serif;color:var(--wine);font-size:34px;line-height:1}.stat span{font-size:11px;color:var(--muted)}
+.scroll-hint{margin-top:28px;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1280px;margin:0 auto;padding:0 22px 80px;gap:28px}
+@media(max-width:980px){.layout{grid-template-columns:1fr;padding:0 16px 60px}.side{display:none}}
+.side{position:sticky;top:74px;align-self:start;background:rgba(255,250,240,.56);border:1px solid var(--line);border-radius:16px;padding:20px 14px;box-shadow:0 8px 28px rgba(61,43,31,.06)}
+.side-label{font-size:10px;color:var(--gold);letter-spacing:.16em;text-transform:uppercase;font-weight:700;margin:2px 10px 12px}
+.side ul{list-style:none;display:flex;flex-direction:column;gap:2px}
+.side a{display:flex;gap:9px;align-items:center;text-decoration:none;color:var(--muted);font-size:12.5px;padding:8px 9px;border-radius:10px;transition:.18s}
+.side a:hover,.side a.active{background:rgba(185,130,63,.12);color:var(--wine)}
+.side .mark{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--paper-deep);font-size:10px;color:var(--wine);font-weight:700;flex:0 0 auto}
+.side a.active .mark{background:var(--wine);color:#fff6e8}
+.side-note{margin:16px 10px 4px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);line-height:1.65}
+.report{min-width:0}
+.section{background:rgba(255,250,240,.74);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);margin:28px 0;padding:34px 34px 30px;overflow:hidden;position:relative}
+.section:before{content:'';position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(var(--gold),var(--wine));opacity:.72}
+.sec-head{margin-bottom:24px;padding-left:6px}
+.sec-kicker{font-size:11px;color:var(--gold);letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-bottom:7px}
+.sec-head h2{font-family:'Cormorant Garamond','Noto Serif SC',serif;font-size:clamp(27px,3.4vw,44px);line-height:1.12;color:var(--wine);font-weight:600;margin-bottom:10px}
+.sec-head p{font-family:'Noto Serif SC',serif;color:var(--ink-2);font-size:16px;max-width:820px;line-height:1.9}
+.story-line{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(90deg,rgba(185,130,63,.14),rgba(135,61,79,.07));border:1px solid rgba(191,166,124,.55);border-radius:16px;padding:14px 16px;margin:14px 0 24px;color:var(--ink-2);font-family:'Noto Serif SC',serif}
+.story-line b{color:var(--wine)}
+.chart-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 12px;margin:18px 0 14px;box-shadow:0 10px 28px rgba(61,43,31,.08);overflow:visible}
+.chart-title{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:12px}
+.chart-title h3{font-size:15px;color:var(--ink);font-weight:700;letter-spacing:.02em}
+.chart-title p{font-size:12px;color:var(--muted);line-height:1.5;text-align:right;max-width:420px}
+svg{display:block;overflow:visible;width:100%}
+.note-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media(max-width:760px){.note-grid{grid-template-columns:1fr}.meta-grid,.stat-strip{grid-template-columns:1fr}.meta-cell{border-right:none!important}.meta-cell:nth-last-child(-n+2){border-bottom:1px solid var(--line)}.meta-cell:last-child{border-bottom:none}}
+.note{background:rgba(244,229,201,.55);border:1px solid rgba(191,166,124,.46);border-radius:15px;padding:14px 15px}
+.note h4{font-size:12px;color:var(--wine);letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px;font-weight:800}
+.note p{font-size:13px;color:#59483b;line-height:1.7}.note strong{color:var(--wine)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:10px 0 6px;align-items:center}
+.legend-item{display:inline-flex;align-items:center;gap:7px;padding:5px 8px;border-radius:999px;background:rgba(244,229,201,.58);border:1px solid rgba(191,166,124,.36);font-size:12px;color:var(--ink-2);cursor:pointer;user-select:none;transition:.18s}
+.legend-item:hover{background:rgba(185,130,63,.14)}.legend-item.dim{opacity:.32}.dot{width:10px;height:10px;border-radius:50%}.line-dot{width:18px;height:4px;border-radius:5px}
+#radar-grid,#line-grid,#bubble-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:980px){#radar-grid,#line-grid,#bubble-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#radar-grid,#line-grid,#bubble-grid{grid-template-columns:1fr}.section{padding:28px 18px 24px}}
+.mini-card{background:var(--card-2);border:1px solid var(--line);border-radius:16px;padding:13px 14px 8px;box-shadow:0 8px 20px rgba(61,43,31,.06);transition:.2s}
+.mini-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:5px}.mini-head b{font-family:'Noto Serif SC',serif;color:var(--ink);font-size:14px}.mini-head span{font-size:11px;color:var(--muted)}
+.story-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}@media(max-width:760px){.story-cols{grid-template-columns:1fr}}
+.plot-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}.plot-card h4{font-family:'Noto Serif SC',serif;font-size:17px;color:var(--wine);margin-bottom:8px}.plot-card p{font-size:14px;color:#59483b;line-height:1.85}
+.principles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}@media(max-width:860px){.principles{grid-template-columns:1fr}}
+.principle{background:linear-gradient(160deg,#3d2d26,#6e3b45);border-radius:20px;padding:24px;color:#fff2d9;min-height:230px;box-shadow:var(--shadow);position:relative;overflow:hidden}.principle:after{content:attr(data-char);position:absolute;right:18px;bottom:-34px;font-family:'Noto Serif SC',serif;font-size:110px;color:rgba(255,242,217,.08);font-weight:700}.principle h3{font-family:'Noto Serif SC',serif;font-size:26px;color:#ffd99e;margin-bottom:12px}.principle ul{padding-left:18px;position:relative;z-index:2}.principle li{font-size:13px;margin:8px 0;color:#f6e8cd;line-height:1.65}
+.final-quote{margin-top:22px;text-align:center;background:radial-gradient(circle at 50% 0%,rgba(185,130,63,.20),transparent 55%),var(--card);border:1px solid var(--line);border-radius:24px;padding:36px 28px;box-shadow:var(--shadow)}
+.final-quote p{font-family:'Noto Serif SC',serif;font-size:clamp(20px,3vw,31px);line-height:1.85;color:var(--wine);font-weight:600}.final-quote small{display:block;margin-top:14px;color:var(--muted);font-size:13px}
+.footer{padding:40px 20px 60px;text-align:center;color:var(--muted);font-size:12px}.footer b{color:var(--wine)}
+#tooltip{position:fixed;z-index:9999;pointer-events:none;background:rgba(52,37,30,.96);color:#fff8e9;border:1px solid rgba(255,242,217,.18);padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.55;max-width:260px;box-shadow:0 14px 36px rgba(30,18,24,.25);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+.fade-in{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}.fade-in.visible{opacity:1;transform:none}
+.axis-label{font-family:Inter,Arial,sans-serif;font-size:10px;fill:#8c7766}.novel-label{font-family:'Noto Serif SC',serif;font-size:12px;fill:#34251e}.tiny{font-family:Inter,Arial,sans-serif;font-size:10px;fill:#8c7766}.grid-line{stroke:#e6d6b9;stroke-width:.8}.zero-line{stroke:#a98d64;stroke-width:1.25}.interactive{cursor:pointer}.soft{opacity:.22}.stroke-soft{stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div id="progress-bar"></div>
+<div id="tooltip"></div>
+<header class="site-header">
+  <div class="brand">Jane Austen Sentiment Atlas <small>2026 Spring · Data Storytelling</small></div>
+  <nav class="top-nav">
+    <a href="#cover">封面</a><a href="#radar">导入</a><a href="#classify">分类</a><a href="#curves">曲线</a><a href="#roles">人物</a><a href="#principles">信达雅</a>
+  </nav>
+</header>
+<section class="cover" id="cover">
+  <div class="cover-inner">
+    <div>
+      <div class="eyebrow">Reader-first presentation</div>
+      <h1>简·奥斯汀宇宙<br><em>六部小说的情感波动</em></h1>
+      <p class="lead">我们不急着证明一个结论。我们先像读者一样进入文本：先看整体画像，再追踪情绪起伏，最后拆解一个看似合理、其实很危险的相关性错觉。</p>
+      <p class="scroll-hint">Scroll to read the story · 向下进入课堂汇报</p>
+    </div>
+    <div class="meta-panel">
+      <div class="meta-grid">
+        <div class="meta-cell"><div class="meta-label">Student</div><div class="meta-value">谢煜健、何梓锋、刘子豪</div></div>
+        <div class="meta-cell"><div class="meta-label">Student ID</div><div class="meta-value">3123005942<br>3123005761<br>3123005968</div></div>
+        <div class="meta-cell"><div class="meta-label">Course</div><div class="meta-value">数据可视化与叙事</div></div>
+        <div class="meta-cell"><div class="meta-label">Semester</div><div class="meta-value">2026 年春季学期</div></div>
+      </div>
+      <div class="stat-strip">
+        <div class="stat"><b>6</b><span>部小说</span></div>
+        <div class="stat"><b>120</b><span>章节数据点</span></div>
+        <div class="stat"><b>5</b><span>情感画像维度</span></div>
+        <div class="stat"><b>7</b><span>交互图表组</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="layout">
+  <aside class="side">
+    <div class="side-label">目录</div>
+    <ul id="side-nav">
+      <li><a href="#radar" class="active"><span class="mark">1</span>从整体画像开始</a></li>
+      <li><a href="#classify"><span class="mark">2</span>积极 / 消极分类</a></li>
+      <li><a href="#curves"><span class="mark">3</span>情感曲线故事</a></li>
+      <li><a href="#compare"><span class="mark">4</span>均值与分布验证</a></li>
+      <li><a href="#roles"><span class="mark">5</span>角色变量检验</a></li>
+      <li><a href="#illusion"><span class="mark">6</span>相关性错觉</a></li>
+      <li><a href="#principles"><span class="mark">7</span>信达雅与收束</a></li>
+    </ul>
+    <div class="side-note"><b>汇报线索</b><br>从“看起来像”到“是否真的如此”。图表不替代阅读，而是帮读者把直觉放到光下。</div>
+  </aside>
+  <main class="report">
+
+    <section class="section fade-in" id="radar">
+      <div class="sec-head">
+        <div class="sec-kicker">01 · Opening Question</div>
+        <h2>第一眼，我们先看六部小说的总体气质</h2>
+        <p>雷达图把五个维度放在同一个圆面中：情感均分、情感波动程度、情感稳定性、平均出场角色数量、积极章节占比。它适合做“开场画像”，因为读者能在一屏里看到每部小说的轮廓。</p>
+      </div>
+      <div class="story-line"><span>✦</span><div><b>我们的第一步：</b>先不急着比较章节细节，而是问：六部小说整体上是不是有明显差异？结果有点意外——雷达图大体相似，真正拉开距离的是“积极章节占比”。</div></div>
+      <div class="chart-card">
+        <div class="chart-title"><h3>图① 六部小说的情感特征雷达图</h3><p>悬停雷达顶点可查看归一化值与原始统计；所有指标统一映射到 0–1。</p></div>
+        <div id="radar-grid"></div>
+      </div>
+      <div class="note-grid">
+        <div class="note"><h4>为什么选这张图</h4><p>雷达图适合作为“人物出场前的群像照”：它不追求精确排序，而是帮助读者快速感受多维轮廓。</p></div>
+        <div class="note"><h4>怎样优化视觉通道</h4><p>统一 0–1 尺度；同一部小说只使用一种颜色；浅色填充看面积，实线轮廓看边界，避免视觉过重。</p></div>
+        <div class="note"><h4>隐藏的故事</h4><p>高波动、低稳定几乎是共通项。<strong>积极章节占比</strong>差异最大，于是我们决定从“正负章节构成”切入。</p></div>
+      </div>
+    </section>
+
+    <section class="section fade-in" id="classify">
+      <div class="sec-head">
+        <div class="sec-kicker">02 · Classification</div>
+        <h2>积极章节占比，把六部小说分成三类</h2>
+        <p>如果雷达图告诉我们“哪里值得追问”，堆叠条形图就负责把这个问题说清楚：每部小说 20 章中，到底有多少章偏积极，多少章偏消极？</p>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><h3>图② 积极 / 消极章节数量构成</h3><p>红色 = 消极章节（&lt;0），绿色 = 积极章节（≥0）。图表按三类叙事基调排列。</p></div>
+        <svg id="stacked-chart" style="height:290px"></svg>
+        <div class="legend" id="stacked-legend"></div>
+      </div>
+      <div class="note-grid">
+        <div class="note"><h4>为什么选堆叠条形图</h4><p>它直接回答“构成比例”问题。比均值更适合展示积极 / 消极章节的结构差异。</p></div>
+        <div class="note"><h4>怎样优化视觉通道</h4><p>红绿只编码情绪极性；条形长度编码章节数量；按分类顺序排列，让读者先看到结构，再读小说名。</p></div>
+        <div class="note"><h4>隐藏的故事</h4><p><strong>Pride &amp; Prejudice 与 Persuasion</strong>负面章节占比大；<strong>Emma 与 Sense &amp; Sensibility</strong>正负各半；<strong>Mansfield Park 与 Northanger Abbey</strong>积极章节占比更高。</p></div>
+      </div>
+    </section>
+
+    <section class="section fade-in" id="curves">
+      <div class="sec-head">
+        <div class="sec-kicker">03 · Narrative Curves</div>
+        <h2>分类之后，我们回到故事推进本身</h2>
+        <p>同一坐标、分格展示，能避免六条线叠在一起变成毛线球。小多图让每部小说保留自己的节奏，同时又能被放在同一尺度下比较。</p>
+      </div>
+      <div class="story-line"><span>✦</span><div><b>我们看到两个规律：</b>第一，情感得分大起大落，说明奥斯汀并不写平滑的爱情童话，而是通过误会、试探、退让与和解制造戏剧张力。第二，除 Persuasion 外，五部小说后半段均值都转为非负：前 20 章读到这里，已经闻到一点 HE 的味道。</div></div>
+      <div class="legend" id="line-legend"></div>
+      <div id="line-grid"></div>
+      <div class="note-grid">
+        <div class="note"><h4>为什么选小多图</h4><p>折线图适合章节序列；小多图解决多线重叠，让“同尺度比较”和“单部阅读”同时成立。</p></div>
+        <div class="note"><h4>怎样优化视觉通道</h4><p>所有面板固定 y 轴为 −5 到 +5；零线加深；面积填充暗示正负方向；虚线显示 3 章滑动均值。</p></div>
+        <div class="note"><h4>隐藏的故事</h4><p>高频锯齿不是噪声，而是叙事策略：关系反复摇摆，读者才会继续追问“他们到底能不能和好”。</p></div>
+      </div>
+    </section>
+
+    <section class="section fade-in" id="compare">
+      <div class="sec-head">
+        <div class="sec-kicker">04 · Verification</div>
+        <h2>情感差异巨大，于是我们用均值和分布再验证一次</h2>
+        <p>小多图让我们看到曲线，柱状图和箱线图则把“直觉”转成更可检验的比较：平均情感是否支持三类划分？极端波动是否只是个别作品的偶然？</p>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><h3>图④ 各小说平均情感得分</h3><p>以 0 为中心线：右侧偏积极，左侧偏消极。</p></div>
+        <svg id="mean-bar-chart" style="height:300px"></svg>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><h3>图⑤ 情感得分分布箱线图</h3><p>悬停箱体查看 Q1、中位数、Q3、极值。</p></div>
+        <svg id="box-chart" style="height:305px"></svg>
+      </div>
+      <div class="note-grid">
+        <div class="note"><h4>为什么选这两张图</h4><p>柱状图适合直接比较均值；箱线图展示中位数和极值，避免均值把戏剧性“平均掉”。</p></div>
+        <div class="note"><h4>怎样优化视觉通道</h4><p>同一小说颜色保持一致；零线与中位线加粗；极值须线延伸到真实最大 / 最小值。</p></div>
+        <div class="note"><h4>隐藏的故事</h4><p>所有小说极值都触及 ±5。高振幅不是某一部小说的个性，而是奥斯汀文本中反复出现的系统性张力。</p></div>
+      </div>
+    </section>
+
+    <section class="section fade-in" id="roles">
+      <div class="sec-head">
+        <div class="sec-kicker">05 · Character Variable</div>
+        <h2>人物越多，章节情绪就越负面吗？</h2>
+        <p>我们把出场人物数量引入分析。最初把六本小说放在同一张气泡图里，结果太乱；于是改成按小说分面，保留同一坐标尺度，降低重叠。</p>
+      </div>
+      <div class="story-line"><span>✦</span><div><b>我们惊讶地发现：</b>大气泡和小气泡在情感轴上分布得很均匀。换句话说，一个章节里人多，并不必然让情绪更糟。</div></div>
+      <div id="bubble-grid"></div>
+      <div class="note-grid">
+        <div class="note"><h4>为什么选气泡图</h4><p>x 轴放章节，y 轴放情感，气泡面积放人物数；三个变量在一张图里同时出现。</p></div>
+        <div class="note"><h4>怎样优化视觉通道</h4><p>气泡大小按面积缩放，避免夸大人物差异；分面减少遮挡；透明度让重叠关系仍可见。</p></div>
+        <div class="note"><h4>隐藏的故事</h4><p>章节层面看，人物数与情感没有稳定关系。真正推动情绪的，似乎不是“有几个人”，而是“故事推进到了哪里”。</p></div>
+      </div>
+    </section>
+
+    <section class="section fade-in" id="illusion">
+      <div class="sec-head">
+        <div class="sec-kicker">06 · Correlation Illusion</div>
+        <h2>那为什么我们会产生“人多更负面”的错觉？</h2>
+        <p>平行坐标图一眼看过去，好像平均人物数量越多，小说平均情感越低。再画小说层级散点图，r = −0.62，乍看还真有点关系。但问题是：这里只有六部小说，样本太少，且变量可能被叙事阶段共同牵动。</p>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><h3>图⑦ 五维指标平行坐标图</h3><p>每条线代表一部小说；悬停或点击可高亮。</p></div>
+        <div class="legend" id="parallel-legend"></div>
+        <svg id="parallel-chart" style="height:315px"></svg>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><h3>图⑧ 小说层级：平均人物数 × 平均情感</h3><p>每个点是一部小说；虚线为六点回归趋势。r = −0.62 只能提示现象，不能证明因果。</p></div>
+        <svg id="novel-scatter" style="height:320px"></svg>
+      </div>
+      <div class="story-cols">
+        <div class="plot-card"><h4>Pride &amp; Prejudice：误会比人数更关键</h4><p>舞会、拜访、家族闲谈确实让人物变多，也堆积了偏见与误读。但情绪真正下坠的原因，是伊丽莎白与达西之间的信息错位；后期信件、反省与重新理解，才让情感转向。</p></div>
+        <div class="plot-card"><h4>Emma：社交场景制造拉锯</h4><p>《艾玛》大量社交场景让人物关系显得密集，但负面情绪来自艾玛的误判、撮合失败与自我认识的延迟。人物数量只是场景外观，叙事冲突才是情绪发动机。</p></div>
+      </div>
+      <div class="note-grid">
+        <div class="note"><h4>真正原因</h4><p><strong>故事推进到了哪里</strong>，比“有几个人在场”更能解释情绪变化。人物不是因，情节才是因。</p></div>
+        <div class="note"><h4>为什么会错觉</h4><p>前半段常有舞会、家庭聚会等大型社交场景，用来制造误会；后半段转向亲密对话、信件与内心判断，情绪开始修复。</p></div>
+        <div class="note"><h4>如何避免误读</h4><p>看到 r = −0.62 时，不立刻讲因果。先回到文本情节，再问：这条趋势是否只是叙事阶段与人物密度“碰巧同向”？</p></div>
+      </div>
+    </section>
+
+    <section class="section fade-in" id="principles">
+      <div class="sec-head">
+        <div class="sec-kicker">07 · Design Principles</div>
+        <h2>我们如何在图表中坚持“信、达、雅”</h2>
+        <p>这不是把文学压扁成数据，而是让数据服务于阅读。每张图都要经得起检验、读得懂、还能保留文学的余味。</p>
+      </div>
+      <div class="principles">
+        <div class="principle" data-char="信"><h3>信</h3><ul><li>所有统计量直接来自 120 个章节数据点，不编造结论。</li><li>归一化、相关系数、均值、箱线图均在页面脚本中实时计算。</li><li>把 r = −0.62 明确标为“小说层级现象”，不把六个点包装成因果证明。</li></ul></div>
+        <div class="principle" data-char="达"><h3>达</h3><ul><li>一张图只承担一个核心问题：画像、分类、曲线、分布、关系。</li><li>用小多图替代混乱叠线，用分面气泡图替代拥挤散点。</li><li>颜色贯穿同一小说，零线和图例帮助读者快速定位。</li></ul></div>
+        <div class="principle" data-char="雅"><h3>雅</h3><ul><li>文学复古配色降低工具感，让页面更像一份阅读札记。</li><li>图表之间用“我们先看到——于是追问——最后回到文本”的叙事连接。</li><li>保留“HE 的味道”这类课堂语言，让数据故事不失幽默与温度。</li></ul></div>
+      </div>
+      <div class="final-quote">
+        <p>图表不会必然让文学变冷。<br>冷的是把数字当答案，暖的是把数字当问题的入口。<br>我们不是用数据替代小说的灵魂，而是用数据把阅读中的直觉，重新带回故事本身。</p>
+        <small>回应数据论坛：文学的温度，不在于拒绝图表，而在于让图表回到文本。</small>
+      </div>
+    </section>
+  </main>
+</div>
+<footer class="footer">数据来源：<b>1_Austen_Sentiment.csv</b> · 页面基于原交互式 HTML 汇报重构 · 2026 年春季学期</footer>
+<script>
+const RAW = {"Pride & Prejudice": [{"ch": 1, "s": -2.52, "c": 2}, {"ch": 2, "s": -3.21, "c": 7}, {"ch": 3, "s": 0.03, "c": 9}, {"ch": 4, "s": -2.35, "c": 6}, {"ch": 5, "s": -3.52, "c": 5}, {"ch": 6, "s": -4.7, "c": 3}, {"ch": 7, "s": 3.2, "c": 7}, {"ch": 8, "s": -2.96, "c": 7}, {"ch": 9, "s": 4.69, "c": 2}, {"ch": 10, "s": -2.6, "c": 10}, {"ch": 11, "s": -4.91, "c": 7}, {"ch": 12, "s": 2.76, "c": 4}, {"ch": 13, "s": 3.97, "c": 5}, {"ch": 14, "s": 4.4, "c": 5}, {"ch": 15, "s": -4.22, "c": 4}, {"ch": 16, "s": 2.96, "c": 11}, {"ch": 17, "s": -2.1, "c": 4}, {"ch": 18, "s": -0.53, "c": 4}, {"ch": 19, "s": 4.93, "c": 5}, {"ch": 20, "s": -2.13, "c": 8}], "Emma": [{"ch": 1, "s": -4.8, "c": 5}, {"ch": 2, "s": 4.07, "c": 10}, {"ch": 3, "s": 4.41, "c": 2}, {"ch": 4, "s": -2.72, "c": 9}, {"ch": 5, "s": 4.56, "c": 8}, {"ch": 6, "s": -4.88, "c": 3}, {"ch": 7, "s": -0.64, "c": 9}, {"ch": 8, "s": 1.24, "c": 2}, {"ch": 9, "s": -1.76, "c": 10}, {"ch": 10, "s": -3.22, "c": 10}, {"ch": 11, "s": 3.77, "c": 3}, {"ch": 12, "s": 3.03, "c": 8}, {"ch": 13, "s": 2.96, "c": 11}, {"ch": 14, "s": -2.33, "c": 4}, {"ch": 15, "s": 1.79, "c": 8}, {"ch": 16, "s": -4.32, "c": 11}, {"ch": 17, "s": -3.27, "c": 10}, {"ch": 18, "s": -3.07, "c": 5}, {"ch": 19, "s": 0.29, "c": 2}, {"ch": 20, "s": 1.27, "c": 3}], "Sense & Sensibility": [{"ch": 1, "s": 4.96, "c": 2}, {"ch": 2, "s": -4.18, "c": 6}, {"ch": 3, "s": -4.76, "c": 6}, {"ch": 4, "s": 3.74, "c": 8}, {"ch": 5, "s": -3.65, "c": 10}, {"ch": 6, "s": 2.75, "c": 10}, {"ch": 7, "s": 0.44, "c": 4}, {"ch": 8, "s": -4.27, "c": 4}, {"ch": 9, "s": -2.55, "c": 4}, {"ch": 10, "s": -1.37, "c": 5}, {"ch": 11, "s": 0.25, "c": 9}, {"ch": 12, "s": -1.67, "c": 7}, {"ch": 13, "s": 4.94, "c": 9}, {"ch": 14, "s": -2.0, "c": 2}, {"ch": 15, "s": 3.16, "c": 9}, {"ch": 16, "s": -2.19, "c": 5}, {"ch": 17, "s": 3.62, "c": 2}, {"ch": 18, "s": 2.07, "c": 9}, {"ch": 19, "s": 3.73, "c": 5}, {"ch": 20, "s": -1.4, "c": 7}], "Persuasion": [{"ch": 1, "s": -3.79, "c": 9}, {"ch": 2, "s": -4.72, "c": 5}, {"ch": 3, "s": -0.25, "c": 4}, {"ch": 4, "s": 3.77, "c": 10}, {"ch": 5, "s": -2.17, "c": 4}, {"ch": 6, "s": 4.61, "c": 10}, {"ch": 7, "s": 4.25, "c": 3}, {"ch": 8, "s": -0.73, "c": 3}, {"ch": 9, "s": 1.08, "c": 3}, {"ch": 10, "s": -2.15, "c": 7}, {"ch": 11, "s": -0.34, "c": 4}, {"ch": 12, "s": -2.65, "c": 10}, {"ch": 13, "s": -2.83, "c": 5}, {"ch": 14, "s": 4.99, "c": 2}, {"ch": 15, "s": 1.89, "c": 5}, {"ch": 16, "s": -4.0, "c": 2}, {"ch": 17, "s": -3.56, "c": 6}, {"ch": 18, "s": 4.94, "c": 5}, {"ch": 19, "s": -4.6, "c": 9}, {"ch": 20, "s": -4.54, "c": 9}], "Mansfield Park": [{"ch": 1, "s": 4.37, "c": 8}, {"ch": 2, "s": -3.85, "c": 4}, {"ch": 3, "s": 3.54, "c": 2}, {"ch": 4, "s": 0.95, "c": 2}, {"ch": 5, "s": -3.09, "c": 4}, {"ch": 6, "s": 4.4, "c": 7}, {"ch": 7, "s": -1.02, "c": 8}, {"ch": 8, "s": 0.62, "c": 7}, {"ch": 9, "s": -2.03, "c": 7}, {"ch": 10, "s": 0.54, "c": 7}, {"ch": 11, "s": 1.02, "c": 4}, {"ch": 12, "s": -4.14, "c": 7}, {"ch": 13, "s": 2.35, "c": 9}, {"ch": 14, "s": 0.72, "c": 3}, {"ch": 15, "s": -1.24, "c": 6}, {"ch": 16, "s": 1.44, "c": 2}, {"ch": 17, "s": 2.92, "c": 2}, {"ch": 18, "s": 4.22, "c": 6}, {"ch": 19, "s": 4.25, "c": 4}, {"ch": 20, "s": 3.08, "c": 5}], "Northanger Abbey": [{"ch": 1, "s": -4.0, "c": 4}, {"ch": 2, "s": 3.9, "c": 2}, {"ch": 3, "s": 2.18, "c": 2}, {"ch": 4, "s": -1.83, "c": 6}, {"ch": 5, "s": -2.63, "c": 7}, {"ch": 6, "s": -0.61, "c": 4}, {"ch": 7, "s": -1.18, "c": 10}, {"ch": 8, "s": -0.31, "c": 6}, {"ch": 9, "s": 0.98, "c": 9}, {"ch": 10, "s": 0.6, "c": 2}, {"ch": 11, "s": 1.01, "c": 6}, {"ch": 12, "s": 0.88, "c": 4}, {"ch": 13, "s": 1.18, "c": 2}, {"ch": 14, "s": 3.5, "c": 5}, {"ch": 15, "s": 2.53, "c": 6}, {"ch": 16, "s": 4.04, "c": 8}, {"ch": 17, "s": 3.87, "c": 2}, {"ch": 18, "s": -1.98, "c": 4}, {"ch": 19, "s": 3.74, "c": 3}, {"ch": 20, "s": -2.5, "c": 10}]};
+const NOVELS = ["Pride & Prejudice","Emma","Sense & Sensibility","Persuasion","Mansfield Park","Northanger Abbey"];
+const ORDER = ["Pride & Prejudice","Persuasion","Emma","Sense & Sensibility","Mansfield Park","Northanger Abbey"];
+const ABBR = {"Pride & Prejudice":"P&P","Emma":"Emma","Sense & Sensibility":"S&S","Persuasion":"Pers.","Mansfield Park":"MP","Northanger Abbey":"NA"};
+const CN = {"Pride & Prejudice":"傲慢与偏见","Emma":"爱玛","Sense & Sensibility":"理智与情感","Persuasion":"劝导","Mansfield Park":"曼斯菲尔德庄园","Northanger Abbey":"诺桑觉寺"};
+const COLORS = {"Pride & Prejudice":"#b95d50","Persuasion":"#6684a7","Emma":"#6f8f65","Sense & Sensibility":"#c7924b","Mansfield Park":"#8b6ca6","Northanger Abbey":"#4fa891"};
+const GROUP = {"Pride & Prejudice":"负面占优","Persuasion":"负面占优","Emma":"正负各半","Sense & Sensibility":"正负各半","Mansfield Park":"积极占优","Northanger Abbey":"积极占优"};
+function mean(a){return a.reduce((s,v)=>s+v,0)/a.length}
+function std(a){const m=mean(a);return Math.sqrt(mean(a.map(v=>(v-m)*(v-m))))}
+function corr(xs,ys){const mx=mean(xs),my=mean(ys);const num=xs.reduce((s,x,i)=>s+(x-mx)*(ys[i]-my),0);const den=Math.sqrt(xs.reduce((s,x)=>s+(x-mx)**2,0)*ys.reduce((s,y)=>s+(y-my)**2,0));return den?num/den:0}
+function movAvg(a,k=3){return a.map((_,i)=>{let lo=Math.max(0,i-Math.floor(k/2)),hi=Math.min(a.length,i+Math.ceil(k/2));return mean(a.slice(lo,hi))})}
+function q(sorted,p){const pos=(sorted.length-1)*p;const lo=Math.floor(pos),hi=Math.ceil(pos);return lo===hi?sorted[lo]:sorted[lo]+(sorted[hi]-sorted[lo])*(pos-lo)}
+const STATS = {};
+NOVELS.forEach(n=>{const s=RAW[n].map(d=>d.s),c=RAW[n].map(d=>d.c),sorted=[...s].sort((a,b)=>a-b);STATS[n]={mean:mean(s),std:std(s),min:Math.min(...s),max:Math.max(...s),q1:q(sorted,.25),median:q(sorted,.5),q3:q(sorted,.75),vol:mean(s.slice(1).map((v,i)=>Math.abs(v-s[i]))),stability:Math.max(0,1-std(s)/5),pos:s.filter(v=>v>=0).length,neg:s.filter(v=>v<0).length,posRate:s.filter(v=>v>=0).length/s.length,avgChar:mean(c),early:mean(s.slice(0,10)),late:mean(s.slice(10,20)),end3:mean(s.slice(17,20))}});
+const ALL = NOVELS.flatMap(n=>RAW[n].map(d=>({...d,novel:n})));
+const tip=document.getElementById('tooltip');
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity='1';tip.style.transform='translateY(0)';moveTip(e)}
+function moveTip(e){const x=e.clientX+14,y=e.clientY+12;tip.style.left=Math.min(x,window.innerWidth-280)+'px';tip.style.top=Math.min(y,window.innerHeight-160)+'px'}
+function hideTip(){tip.style.opacity='0';tip.style.transform='translateY(4px)'}
+function svgEl(tag,attrs={}){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));return el}
+function svgText(t,attrs={}){const el=svgEl('text',attrs);el.textContent=t;return el}
+function svgW(svg){return svg.getBoundingClientRect().width||svg.parentElement?.getBoundingClientRect().width||800}
+function fmt(v,d=2){return (v>=0?'+':'')+v.toFixed(d)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function linePath(points){return points.map((p,i)=>`${i?'L':'M'}${p[0]},${p[1]}`).join(' ')}
+
+function drawRadar(){
+  const grid=document.getElementById('radar-grid'); grid.innerHTML='';
+  const metrics=[
+    {label:'情感波动程度',raw:n=>STATS[n].vol.toFixed(2),val:n=>clamp(STATS[n].vol/5,0,1)},
+    {label:'积极章节占比',raw:n=>`${STATS[n].pos}/20`,val:n=>STATS[n].posRate},
+    {label:'情感稳定性',raw:n=>STATS[n].stability.toFixed(2),val:n=>STATS[n].stability},
+    {label:'平均出场角色数量',raw:n=>STATS[n].avgChar.toFixed(2),val:n=>clamp(STATS[n].avgChar/11,0,1)},
+    {label:'情感均分',raw:n=>fmt(STATS[n].mean,2),val:n=>clamp((STATS[n].mean+5)/10,0,1)}
+  ];
+  ORDER.forEach(n=>{
+    const card=document.createElement('div'); card.className='mini-card'; card.dataset.novel=n;
+    card.innerHTML=`<div class="mini-head"><b>${CN[n]}</b><span>${n}</span></div>`;
+    const svg=svgEl('svg',{viewBox:'0 0 320 278',height:'258'}); const W=320,H=278,cx=160,cy=137,R=86,color=COLORS[n];
+    for(let r=.2;r<=1.001;r+=.2){const pts=metrics.map((m,i)=>{const a=-Math.PI/2+i*2*Math.PI/metrics.length;return [cx+Math.cos(a)*R*r,cy+Math.sin(a)*R*r]});svg.appendChild(svgEl('polygon',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#e6d6b9','stroke-width':.9}));}
+    metrics.forEach((m,i)=>{const a=-Math.PI/2+i*2*Math.PI/metrics.length;const x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;svg.appendChild(svgEl('line',{x1:cx,y1:cy,x2:x,y2:y,stroke:'#dac7a7','stroke-width':.8}));const lx=cx+Math.cos(a)*(R+30),ly=cy+Math.sin(a)*(R+24);let anchor='middle';if(Math.cos(a)>.25)anchor='start'; if(Math.cos(a)<-.25)anchor='end';const lab=svgText(m.label,{x:lx,y:ly,'text-anchor':anchor,'font-size':10,fill:'#6e5b4d','font-family':'Noto Serif SC, serif'});svg.appendChild(lab);});
+    const vals=metrics.map(m=>m.val(n)); const pts=vals.map((v,i)=>{const a=-Math.PI/2+i*2*Math.PI/metrics.length;return [cx+Math.cos(a)*R*v,cy+Math.sin(a)*R*v]});
+    svg.appendChild(svgEl('polygon',{points:pts.map(p=>p.join(',')).join(' '),fill:color,opacity:.22,stroke:color,'stroke-width':2,'stroke-linejoin':'round'}));
+    pts.forEach((p,i)=>{const dot=svgEl('circle',{cx:p[0],cy:p[1],r:4.2,fill:color,stroke:'#fff8e9','stroke-width':1.2,class:'interactive'});dot.addEventListener('mouseover',e=>{dot.setAttribute('r',6);showTip(e,`<b>${CN[n]}</b><br>${metrics[i].label}<br>归一化：${vals[i].toFixed(2)}<br>原始值：${metrics[i].raw(n)}`)});dot.addEventListener('mousemove',moveTip);dot.addEventListener('mouseleave',()=>{dot.setAttribute('r',4.2);hideTip()});svg.appendChild(dot)});
+    [0.2,0.4,0.6,0.8,1.0].forEach(v=>svg.appendChild(svgText(v.toFixed(1),{x:cx+R*v+4,y:cy-3,'font-size':9,fill:'#b2a18d','font-family':'Inter'})));
+    card.appendChild(svg); grid.appendChild(card);
+  });
+}
+
+function drawStacked(){
+  const svg=document.getElementById('stacked-chart'),W=svgW(svg),H=290;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+  const Pl=205,Pr=56,Pt=34,Pb=30,barW=W-Pl-Pr,slot=(H-Pt-Pb)/ORDER.length,bh=22,x=v=>Pl+v/20*barW;
+  [0,5,10,15,20].forEach(v=>{const xx=x(v);svg.appendChild(svgEl('line',{x1:xx,x2:xx,y1:Pt-18,y2:H-Pb,stroke:'#eadcc4','stroke-width':.8}));svg.appendChild(svgText(v,{x:xx,y:Pt-22,'text-anchor':'middle','font-size':10,fill:'#8c7766','font-family':'Inter'}));});
+  const groupRows=[['负面占优',0,1],['正负各半',2,3],['积极占优',4,5]];
+  groupRows.forEach(([g,a,b])=>{const y=Pt+slot*(a+b+1)/2;svg.appendChild(svgText(g,{x:16,y:y+4,'font-size':12,fill:'#873d4f','font-weight':700,'font-family':'Noto Serif SC'}));});
+  ORDER.forEach((n,i)=>{const st=STATS[n],yc=Pt+slot*(i+.5),negW=st.neg/20*barW,posW=st.pos/20*barW;
+    svg.appendChild(svgText(`${CN[n]}`,{x:Pl-12,y:yc+4,'text-anchor':'end','font-size':12,fill:'#34251e','font-family':'Noto Serif SC'}));
+    const r1=svgEl('rect',{x:Pl,y:yc-bh/2,width:negW,height:bh,rx:7,fill:'#b95d50',opacity:.88,class:'interactive'});const r2=svgEl('rect',{x:Pl+negW,y:yc-bh/2,width:posW,height:bh,rx:7,fill:'#5f8a63',opacity:.88,class:'interactive'});
+    [r1,r2].forEach((r,idx)=>{r.addEventListener('mouseover',e=>{r.setAttribute('opacity',1);showTip(e,`<b>${CN[n]}</b><br>消极章节：${st.neg}章<br>积极章节：${st.pos}章<br>积极占比：${Math.round(st.posRate*100)}%`)});r.addEventListener('mousemove',moveTip);r.addEventListener('mouseleave',()=>{r.setAttribute('opacity',.88);hideTip()});svg.appendChild(r)});
+    if(st.neg>0)svg.appendChild(svgText(st.neg,{x:Pl+negW/2,y:yc+4,'text-anchor':'middle','font-size':11,fill:'#fff8e9','font-family':'Inter','font-weight':700}));
+    if(st.pos>0)svg.appendChild(svgText(st.pos,{x:Pl+negW+posW/2,y:yc+4,'text-anchor':'middle','font-size':11,fill:'#fff8e9','font-family':'Inter','font-weight':700}));
+  });
+  document.getElementById('stacked-legend').innerHTML='<span class="legend-item"><span class="dot" style="background:#b95d50"></span>消极章节（&lt;0）</span><span class="legend-item"><span class="dot" style="background:#5f8a63"></span>积极章节（≥0）</span>';
+}
+
+let lineHL=null;
+function drawLines(){
+  const grid=document.getElementById('line-grid'),leg=document.getElementById('line-legend');grid.innerHTML='';leg.innerHTML='';
+  ORDER.forEach(n=>{const item=document.createElement('span');item.className='legend-item';item.innerHTML=`<span class="line-dot" style="background:${COLORS[n]}"></span>${CN[n]}`;item.addEventListener('click',()=>{lineHL=lineHL===n?null:n;updateLineHL()});leg.appendChild(item);});
+  ORDER.forEach(n=>{const card=document.createElement('div');card.className='mini-card';card.dataset.novel=n;card.innerHTML=`<div class="mini-head"><b>${CN[n]}</b><span>后半段均值 ${fmt(STATS[n].late,2)}</span></div>`;const svg=svgEl('svg',{viewBox:'0 0 360 210',height:'210'});const W=360,H=210,Pl=36,Pr=12,Pt=16,Pb=28,x=ch=>Pl+(ch-1)/19*(W-Pl-Pr),y=s=>Pt+(5-s)/10*(H-Pt-Pb),zero=y(0),color=COLORS[n],d=RAW[n],ss=d.map(p=>p.s),ma=movAvg(ss,3);
+    [5,0,-5].forEach(v=>{svg.appendChild(svgEl('line',{x1:Pl,x2:W-Pr,y1:y(v),y2:y(v),class:v===0?'zero-line':'grid-line','stroke-dasharray':v===0?'':'3 4'}));svg.appendChild(svgText(v>0?'+5':v,{x:Pl-5,y:y(v)+3,'text-anchor':'end','font-size':9,fill:'#8c7766','font-family':'Inter'}));});[1,5,10,15,20].forEach(ch=>svg.appendChild(svgText(ch,{x:x(ch),y:H-8,'text-anchor':'middle','font-size':9,fill:'#8c7766','font-family':'Inter'})));
+    const area=svgEl('path',{d:`M${x(1)},${zero} ${d.map(p=>`L${x(p.ch)},${y(p.s)}`).join(' ')} L${x(20)},${zero} Z`,fill:color,opacity:.12});svg.appendChild(area);
+    svg.appendChild(svgEl('path',{d:linePath(d.map(p=>[x(p.ch),y(p.s)])),fill:'none',stroke:color,'stroke-width':1.8,class:'stroke-soft'}));
+    svg.appendChild(svgEl('path',{d:linePath(ma.map((v,i)=>[x(i+1),y(v)])),fill:'none',stroke:color,'stroke-width':1.2,'stroke-dasharray':'4 4',opacity:.7,class:'stroke-soft'}));
+    d.forEach(p=>{const dot=svgEl('circle',{cx:x(p.ch),cy:y(p.s),r:3.3,fill:color,stroke:'#fff8e9','stroke-width':1,class:'interactive'});dot.addEventListener('mouseover',e=>{dot.setAttribute('r',5.8);showTip(e,`<b>${CN[n]}</b><br>第 ${p.ch} 章<br>情感得分：${fmt(p.s,2)}<br>出场人物：${p.c} 人`)});dot.addEventListener('mousemove',moveTip);dot.addEventListener('mouseleave',()=>{dot.setAttribute('r',3.3);hideTip()});svg.appendChild(dot)});
+    card.appendChild(svg);grid.appendChild(card);});
+}
+function updateLineHL(){document.querySelectorAll('#line-grid .mini-card').forEach(c=>{c.style.opacity=(lineHL && c.dataset.novel!==lineHL) ? .28 : 1});document.querySelectorAll('#line-legend .legend-item').forEach((l,i)=>l.classList.toggle('dim',lineHL&&ORDER[i]!==lineHL));}
+
+function drawMeanBar(){
+  const svg=document.getElementById('mean-bar-chart'),W=svgW(svg),H=300;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';const Pl=180,Pr=72,Pt=28,Pb=34,xLo=-.75,xHi=1.1,x=v=>Pl+(v-xLo)/(xHi-xLo)*(W-Pl-Pr),slot=(H-Pt-Pb)/ORDER.length,bh=24;
+  [-.5,0,.5,1].forEach(v=>{const xx=x(v);svg.appendChild(svgEl('line',{x1:xx,x2:xx,y1:Pt-12,y2:H-Pb,stroke:v===0?'#a98d64':'#eadcc4','stroke-width':v===0?1.4:.8,'stroke-dasharray':v===0?'':'3 4'}));svg.appendChild(svgText(fmt(v,1),{x:xx,y:H-Pb+18,'text-anchor':'middle','font-size':10,fill:'#8c7766','font-family':'Inter'}));});
+  ORDER.forEach((n,i)=>{const m=STATS[n].mean,yc=Pt+slot*(i+.5),x0=x(0),x1=x(m),w=Math.abs(x1-x0);svg.appendChild(svgText(CN[n],{x:Pl-12,y:yc+5,'text-anchor':'end','font-size':12,fill:'#34251e','font-family':'Noto Serif SC'}));const r=svgEl('rect',{x:Math.min(x0,x1),y:yc-bh/2,width:w,height:bh,rx:8,fill:COLORS[n],opacity:.9,class:'interactive'});r.addEventListener('mouseover',e=>{r.setAttribute('opacity',1);showTip(e,`<b>${CN[n]}</b><br>平均情感：${fmt(m,3)}<br>分类：${GROUP[n]}<br>后半段均值：${fmt(STATS[n].late,2)}`)});r.addEventListener('mousemove',moveTip);r.addEventListener('mouseleave',()=>{r.setAttribute('opacity',.9);hideTip()});svg.appendChild(r);svg.appendChild(svgText(fmt(m,2),{x:x1+(m>=0?8:-8),y:yc+4,'text-anchor':m>=0?'start':'end','font-size':11,fill:'#5b4237','font-family':'Inter','font-weight':700}));});
+}
+
+function drawBox(){
+  const svg=document.getElementById('box-chart'),W=svgW(svg),H=305;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';const Pl=46,Pr=20,Pt=24,Pb=42,y=s=>Pt+(5-s)/10*(H-Pt-Pb),slot=(W-Pl-Pr)/ORDER.length;
+  [5,2.5,0,-2.5,-5].forEach(v=>{svg.appendChild(svgEl('line',{x1:Pl,x2:W-Pr,y1:y(v),y2:y(v),class:v===0?'zero-line':'grid-line'}));svg.appendChild(svgText(v>0?`+${v}`:v,{x:Pl-7,y:y(v)+3,'text-anchor':'end','font-size':10,fill:'#8c7766','font-family':'Inter'}));});
+  ORDER.forEach((n,i)=>{const st=STATS[n],cx=Pl+slot*(i+.5),bw=Math.min(52,slot*.46),color=COLORS[n];svg.appendChild(svgEl('line',{x1:cx,x2:cx,y1:y(st.max),y2:y(st.min),stroke:color,'stroke-width':1.3}));[st.max,st.min].forEach(v=>svg.appendChild(svgEl('line',{x1:cx-bw/2,x2:cx+bw/2,y1:y(v),y2:y(v),stroke:color,'stroke-width':1.3})));const box=svgEl('rect',{x:cx-bw/2,y:y(st.q3),width:bw,height:y(st.q1)-y(st.q3),rx:7,fill:color,opacity:.24,stroke:color,'stroke-width':1.5,class:'interactive'});box.addEventListener('mouseover',e=>{box.setAttribute('opacity',.38);showTip(e,`<b>${CN[n]}</b><br>最大：${fmt(st.max,2)}<br>Q3：${fmt(st.q3,2)}<br>中位数：${fmt(st.median,2)}<br>Q1：${fmt(st.q1,2)}<br>最小：${fmt(st.min,2)}`)});box.addEventListener('mousemove',moveTip);box.addEventListener('mouseleave',()=>{box.setAttribute('opacity',.24);hideTip()});svg.appendChild(box);svg.appendChild(svgEl('line',{x1:cx-bw/2,x2:cx+bw/2,y1:y(st.median),y2:y(st.median),stroke:color,'stroke-width':2.8}));svg.appendChild(svgText(ABBR[n],{x:cx,y:H-15,'text-anchor':'middle','font-size':12,fill:'#34251e','font-family':'Inter','font-weight':700}));});
+}
+
+function drawBubbleMultiples(){
+  const grid=document.getElementById('bubble-grid');grid.innerHTML='';
+  ORDER.forEach(n=>{const st=STATS[n],r=c=>Math.sqrt(c/11)*13;const card=document.createElement('div');card.className='mini-card';card.dataset.novel=n;card.innerHTML=`<div class="mini-head"><b>${CN[n]}</b><span>章-情感相关 r=${corr(RAW[n].map(d=>d.ch),RAW[n].map(d=>d.s)).toFixed(2)}</span></div>`;const svg=svgEl('svg',{viewBox:'0 0 360 220',height:'220'}),W=360,H=220,Pl=38,Pr=12,Pt=18,Pb=30,x=ch=>Pl+(ch-1)/19*(W-Pl-Pr),y=s=>Pt+(5-s)/10*(H-Pt-Pb),color=COLORS[n];[5,0,-5].forEach(v=>{svg.appendChild(svgEl('line',{x1:Pl,x2:W-Pr,y1:y(v),y2:y(v),class:v===0?'zero-line':'grid-line','stroke-dasharray':v===0?'':'3 4'}));svg.appendChild(svgText(v>0?'+5':v,{x:Pl-6,y:y(v)+3,'text-anchor':'end','font-size':9,fill:'#8c7766','font-family':'Inter'}));});[1,5,10,15,20].forEach(ch=>svg.appendChild(svgText(ch,{x:x(ch),y:H-9,'text-anchor':'middle','font-size':9,fill:'#8c7766','font-family':'Inter'})));
+    RAW[n].forEach(p=>{const dot=svgEl('circle',{cx:x(p.ch),cy:y(p.s),r:r(p.c),fill:color,opacity:.42,stroke:color,'stroke-width':1.4,class:'interactive'});dot.addEventListener('mouseover',e=>{dot.setAttribute('opacity',.82);showTip(e,`<b>${CN[n]}</b><br>第 ${p.ch} 章<br>情感：${fmt(p.s,2)}<br>出场人物：${p.c} 人`)});dot.addEventListener('mousemove',moveTip);dot.addEventListener('mouseleave',()=>{dot.setAttribute('opacity',.42);hideTip()});svg.appendChild(dot)});
+    svg.appendChild(svgText('气泡大小 = 出场人物数量',{x:W-Pr,y:Pt+4,'text-anchor':'end','font-size':9,fill:'#8c7766','font-family':'Inter'}));
+    card.appendChild(svg);grid.appendChild(card);});
+}
+
+let parallelHL=null;
+function drawParallel(){
+  const svg=document.getElementById('parallel-chart'),W=svgW(svg),H=315;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';const Pl=70,Pr=42,Pt=32,Pb=45,innerH=H-Pt-Pb;
+  const metrics=[{key:'mean',label:'均值情感',get:n=>STATS[n].mean},{key:'vol',label:'波动程度',get:n=>STATS[n].vol},{key:'stability',label:'稳定性',get:n=>STATS[n].stability},{key:'posRate',label:'积极章占比',get:n=>STATS[n].posRate},{key:'avgChar',label:'平均人物数',get:n=>STATS[n].avgChar}];
+  const ranges={};metrics.forEach(m=>{const vals=ORDER.map(n=>m.get(n));ranges[m.key]=[Math.min(...vals),Math.max(...vals)]});
+  const x=i=>Pl+i*(W-Pl-Pr)/(metrics.length-1);const y=(m,v)=>{const [lo,hi]=ranges[m.key];return Pt+(1-(v-lo)/(hi-lo||1))*innerH};
+  metrics.forEach((m,i)=>{const xx=x(i);svg.appendChild(svgEl('line',{x1:xx,x2:xx,y1:Pt,y2:H-Pb,stroke:'#cdb58e','stroke-width':1}));svg.appendChild(svgText(m.label,{x:xx,y:H-Pb+22,'text-anchor':'middle','font-size':11,fill:'#34251e','font-family':'Noto Serif SC','font-weight':700}));svg.appendChild(svgText(ranges[m.key][1].toFixed(m.key==='posRate'?2:1),{x:xx+5,y:Pt+4,'font-size':9,fill:'#8c7766','font-family':'Inter'}));svg.appendChild(svgText(ranges[m.key][0].toFixed(m.key==='posRate'?2:1),{x:xx+5,y:H-Pb,'font-size':9,fill:'#8c7766','font-family':'Inter'}));});
+  ORDER.forEach(n=>{const pts=metrics.map((m,i)=>[x(i),y(m,m.get(n))]);const p=svgEl('path',{d:linePath(pts),fill:'none',stroke:COLORS[n],'stroke-width':2.3,opacity:.78,class:'interactive stroke-soft',id:`par-${n.replace(/\W/g,'')}`});p.addEventListener('mouseover',e=>{parallelHL=n;updateParallelHL();showTip(e,`<b>${CN[n]}</b><br>均值情感：${fmt(STATS[n].mean,2)}<br>波动程度：${STATS[n].vol.toFixed(2)}<br>积极章占比：${Math.round(STATS[n].posRate*100)}%<br>平均人物数：${STATS[n].avgChar.toFixed(2)}`)});p.addEventListener('mousemove',moveTip);p.addEventListener('mouseleave',()=>{parallelHL=null;updateParallelHL();hideTip()});svg.appendChild(p);pts.forEach(pt=>svg.appendChild(svgEl('circle',{cx:pt[0],cy:pt[1],r:3.2,fill:COLORS[n],opacity:.9})));});
+  const leg=document.getElementById('parallel-legend');leg.innerHTML='';ORDER.forEach(n=>{const it=document.createElement('span');it.className='legend-item';it.innerHTML=`<span class="line-dot" style="background:${COLORS[n]}"></span>${CN[n]}`;it.addEventListener('click',()=>{parallelHL=parallelHL===n?null:n;updateParallelHL()});leg.appendChild(it)});
+}
+function updateParallelHL(){document.querySelectorAll('#parallel-chart path').forEach(p=>{const is=parallelHL&&p.id===`par-${parallelHL.replace(/\W/g,'')}`;p.setAttribute('opacity',parallelHL?(is?1:.16):.78);p.setAttribute('stroke-width',parallelHL?(is?4:1.4):2.3)});document.querySelectorAll('#parallel-legend .legend-item').forEach((l,i)=>l.classList.toggle('dim',parallelHL&&ORDER[i]!==parallelHL));}
+
+function drawNovelScatter(){
+  const svg=document.getElementById('novel-scatter'),W=svgW(svg),H=320;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';const Pl=62,Pr=34,Pt=30,Pb=50;const xs=ORDER.map(n=>STATS[n].avgChar),ys=ORDER.map(n=>STATS[n].mean);const xLo=Math.min(...xs)-.25,xHi=Math.max(...xs)+.25,yLo=Math.min(...ys)-.25,yHi=Math.max(...ys)+.25,x=v=>Pl+(v-xLo)/(xHi-xLo)*(W-Pl-Pr),y=v=>Pt+(1-(v-yLo)/(yHi-yLo))*(H-Pt-Pb);
+  const ticksX=[5.0,5.5,6.0,6.5,7.0];ticksX.forEach(v=>{if(v<xLo||v>xHi)return;svg.appendChild(svgEl('line',{x1:x(v),x2:x(v),y1:Pt,y2:H-Pb,class:'grid-line'}));svg.appendChild(svgText(v.toFixed(1),{x:x(v),y:H-Pb+19,'text-anchor':'middle','font-size':10,fill:'#8c7766','font-family':'Inter'}));});[-.5,0,.5,1].forEach(v=>{if(v<yLo||v>yHi)return;svg.appendChild(svgEl('line',{x1:Pl,x2:W-Pr,y1:y(v),y2:y(v),class:v===0?'zero-line':'grid-line'}));svg.appendChild(svgText(fmt(v,1),{x:Pl-7,y:y(v)+3,'text-anchor':'end','font-size':10,fill:'#8c7766','font-family':'Inter'}));});
+  svg.appendChild(svgText('平均出场人物数',{x:(Pl+W-Pr)/2,y:H-12,'text-anchor':'middle','font-size':12,fill:'#5b4237','font-family':'Noto Serif SC'}));svg.appendChild(svgText('平均情感得分',{x:18,y:(Pt+H-Pb)/2,transform:`rotate(-90 18 ${(Pt+H-Pb)/2})`,'text-anchor':'middle','font-size':12,fill:'#5b4237','font-family':'Noto Serif SC'}));
+  const mx=mean(xs),my=mean(ys),b=xs.reduce((s,v,i)=>s+(v-mx)*(ys[i]-my),0)/xs.reduce((s,v)=>s+(v-mx)**2,0),a=my-b*mx;const xA=xLo,xB=xHi,yA=a+b*xA,yB=a+b*xB;svg.appendChild(svgEl('line',{x1:x(xA),y1:y(yA),x2:x(xB),y2:y(yB),stroke:'#873d4f','stroke-width':1.5,'stroke-dasharray':'6 5',opacity:.75}));svg.appendChild(svgText(`r = ${corr(xs,ys).toFixed(2)}`,{x:W-Pr-4,y:Pt+18,'text-anchor':'end','font-size':13,fill:'#873d4f','font-family':'Inter','font-weight':700}));
+  ORDER.forEach(n=>{const st=STATS[n],g=svgEl('g',{class:'interactive'});const r=15;g.appendChild(svgEl('circle',{cx:x(st.avgChar),cy:y(st.mean),r,fill:COLORS[n],opacity:.78,stroke:'#fff8e9','stroke-width':1.5}));g.appendChild(svgText(ABBR[n],{x:x(st.avgChar),y:y(st.mean)+4,'text-anchor':'middle','font-size':10,fill:'#fff8e9','font-family':'Inter','font-weight':700}));g.addEventListener('mouseover',e=>{g.querySelector('circle').setAttribute('r',19);showTip(e,`<b>${CN[n]}</b><br>平均人物数：${st.avgChar.toFixed(2)}<br>平均情感：${fmt(st.mean,3)}<br>提醒：这是小说层级的 6 个点，不足以证明因果。`)});g.addEventListener('mousemove',moveTip);g.addEventListener('mouseleave',()=>{g.querySelector('circle').setAttribute('r',15);hideTip()});svg.appendChild(g);});
+}
+
+function updateProgress(){const max=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('progress-bar').style.width=(window.scrollY/max*100)+'%'}
+function updateSide(){const ids=['radar','classify','curves','compare','roles','illusion','principles'];let cur='radar';ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<160)cur=id});document.querySelectorAll('#side-nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));}
+function checkFade(){document.querySelectorAll('.fade-in').forEach(el=>{if(el.getBoundingClientRect().top<window.innerHeight-70)el.classList.add('visible')})}
+function drawAll(){drawRadar();drawStacked();drawLines();drawMeanBar();drawBox();drawBubbleMultiples();drawParallel();drawNovelScatter();checkFade();updateProgress();updateSide();}
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawAll,120)});window.addEventListener('scroll',()=>{updateProgress();updateSide();checkFade()},{passive:true});document.addEventListener('DOMContentLoaded',drawAll);
+</script>
+</body>
+</html>
